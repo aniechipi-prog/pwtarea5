@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiblioSys – Sistema de Biblioteca Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===================================================
+     LOGIN SCREEN
+=================================================== -->
+<div id="loginScreen" class="screen">
+  <div class="login-brand">
+    <h1>📚 BiblioSys</h1>
+    <p>Sistema de Biblioteca Online</p>
+  </div>
+
+  <div class="login-card">
+    <h2>Iniciar Sesión</h2>
+
+    <div class="form-group">
+      <label>Correo Electrónico</label>
+      <input type="email" id="loginEmail" placeholder="usuario@ejemplo.com">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••"
+             onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <p id="loginError" class="error-msg"></p>
+    <button class="btn btn-primary btn-full" style="margin-top:1rem" onclick="doLogin()">
+      Ingresar
+    </button>
+
+    <div class="demo-users">
+      <p>Cuentas de demostración:</p>
+      <div class="demo-row"><b>admin@biblio.com</b><span>/ admin123 → Administrador</span></div>
+      <div class="demo-row"><b>biblio@biblio.com</b><span>/ biblio123 → Bibliotecario</span></div>
+      <div class="demo-row"><b>lector@biblio.com</b><span>/ lector123 → Lector</span></div>
+      <div class="demo-btn-row">
+        <button class="demo-quick" onclick="quickLogin('admin@biblio.com','admin123')">Admin</button>
+        <button class="demo-quick" onclick="quickLogin('biblio@biblio.com','biblio123')">Bibliotecario</button>
+        <button class="demo-quick" onclick="quickLogin('lector@biblio.com','lector123')">Lector</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     APP SCREEN
+=================================================== -->
+<div id="appScreen" class="screen" style="flex-direction:column">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">📚 BiblioSys</div>
+    <div class="topbar-user">
+      <div class="avatar" id="topAvatar">?</div>
+      <div>
+        <div style="font-weight:500;font-size:.88rem" id="topName">–</div>
+        <span class="role-badge" id="topRole"></span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar"></nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- Dashboard -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="panel-header">
+          <h2 class="serif">Panel Principal</h2>
+          <p>Resumen general del sistema</p>
+        </div>
+        <div class="stats-grid" id="dashStats"></div>
+        <div id="dashRecent"></div>
+      </div>
+
+      <!-- Catalog -->
+      <div class="panel" id="panel-books">
+        <div class="panel-header">
+          <h2 class="serif">Catálogo de Libros</h2>
+          <p>Todos los libros disponibles en la biblioteca</p>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center">
+          <input class="search-input" id="bookSearch" placeholder="Buscar título, autor…"
+                 oninput="renderBooks()" style="width:220px">
+          <select class="search-input" id="genreFilter" onchange="renderBooks()" style="width:150px">
+            <option value="">Todos los géneros</option>
+          </select>
+          <div style="margin-left:auto" id="addBookBtn"></div>
+        </div>
+        <div id="booksList"></div>
+      </div>
+
+      <!-- My Loans (Reader) -->
+      <div class="panel" id="panel-myloans">
+        <div class="panel-header">
+          <h2 class="serif">Mis Préstamos</h2>
+          <p>Historial y estado de tus préstamos</p>
+        </div>
+        <div id="myLoansList"></div>
+      </div>
+
+      <!-- Transactions (Admin / Librarian) -->
+      <div class="panel" id="panel-transactions">
+        <div class="panel-header">
+          <h2 class="serif">Transacciones</h2>
+          <p>Registro completo de préstamos y devoluciones</p>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center">
+          <select class="search-input" id="txFilter" onchange="renderTransactions()" style="width:160px">
+            <option value="">Todos</option>
+            <option value="active">Activos</option>
+            <option value="returned">Devueltos</option>
+            <option value="overdue">Vencidos</option>
+          </select>
+          <div style="margin-left:auto" id="newLoanBtn"></div>
+        </div>
+        <div id="transactionsList"></div>
+      </div>
+
+      <!-- Users (Admin) -->
+      <div class="panel" id="panel-users">
+        <div class="panel-header">
+          <h2 class="serif">Gestión de Usuarios</h2>
+          <p>Administra cuentas y roles del sistema</p>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-bottom:1.2rem;align-items:center">
+          <input class="search-input" id="userSearch" placeholder="Buscar usuario…"
+                 oninput="renderUsers()" style="width:220px">
+          <button class="btn btn-primary btn-sm" style="margin-left:auto"
+                  onclick="openUserModal()">+ Nuevo Usuario</button>
+        </div>
+        <div id="usersList"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===================================================
+     MODALS
+=================================================== -->
+
+<!-- Book modal -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <h3 id="bookModalTitle">Agregar Libro</h3>
+    <div class="form-group"><label>Título</label><input id="bTitle" placeholder="Título del libro"></div>
+    <div class="form-group"><label>Autor</label><input id="bAuthor" placeholder="Nombre del autor"></div>
+    <div class="form-group"><label>Año</label><input type="number" id="bYear" placeholder="2024"></div>
+    <div class="form-group"><label>Género</label><input id="bGenre" placeholder="Ficción, Historia…"></div>
+    <div class="form-group"><label>Cantidad en Stock</label><input type="number" id="bQty" placeholder="5" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('bookModal')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="saveBook()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- User modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <h3 id="userModalTitle">Nuevo Usuario</h3>
+    <div class="form-group"><label>Nombre de Usuario</label><input id="uName" placeholder="johndoe"></div>
+    <div class="form-group"><label>Correo Electrónico</label><input id="uEmail" type="email" placeholder="john@ejemplo.com"></div>
+    <div class="form-group"><label>Contraseña</label><input id="uPass" type="password" placeholder="Mínimo 6 caracteres"></div>
+    <div class="form-group"><label>Rol</label>
+      <select id="uRole">
+        <option value="1">Administrador</option>
+        <option value="2">Bibliotecario</option>
+        <option value="3" selected>Lector</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('userModal')">Cancelar</button>
+      <button class="btn btn-primary"   onclick="saveUser()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loan modal (Librarian) -->
+<div class="modal-overlay" id="loanModal">
+  <div class="modal">
+    <h3>Registrar Préstamo</h3>
+    <div class="form-group"><label>Lector</label><select id="lUser"></select></div>
+    <div class="form-group"><label>Libro</label><select id="lBook"></select></div>
+    <div class="form-group"><label>Fecha de Préstamo</label><input type="date" id="lDate"></div>
+    <div class="form-group"><label>Fecha de Devolución</label><input type="date" id="lReturn"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('loanModal')">Cancelar</button>
+      <button class="btn btn-success"   onclick="saveLoan()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Request modal (Reader) -->
+<div class="modal-overlay" id="requestModal">
+  <div class="modal">
+    <h3>Solicitar Libro</h3>
+    <div class="form-group"><label>Libro</label><select id="rBook"></select></div>
+    <div class="form-group"><label>Fecha de Devolución</label><input type="date" id="rReturn"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('requestModal')">Cancelar</button>
+      <button class="btn btn-success"   onclick="saveRequest()">Solicitar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
